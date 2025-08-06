@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Developer Settings</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #457b9d, #1d3557);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      width: 500px;
+      padding: 30px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1d3557;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    .section {
+      display: none;
+      margin-top: 20px;
+    }
+
+    input, button {
+      padding: 12px;
+      width: 100%;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #1d3557;
+      background: #fff;
+    }
+
+    button {
+      background-color: #1d3557;
+      color: white;
+      border: none;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #457b9d;
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Welcome to Developer Settings</h2>
+
+  <select id="optionDropdown" onchange="handleSelection()">
+    <option value="">-- Select Option --</option>
+    <option value="signup">Signup</option>
+    <option value="upload">Upload CSV File</option>
+  </select>
+
+  <!-- Signup Form Section -->
+  <div id="signupSection" class="section">
+    <form id="signupForm" action="/signup" method="post">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <input type="text" name="phone_number" placeholder="Phone Number" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <div id="signupMsg" class="message" style="display: none;"></div>
+  </div>
+
+  <!-- CSV Upload Section -->
+  <div id="uploadSection" class="section">
+    <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+      <input type="file" name="csv_file" accept=".csv" required>
+      <button type="submit">Upload CSV</button>
+    </form>
+    <div id="uploadMsg" class="message" style="display: none;"></div>
+  </div>
+</div>
+
+<script>
+  function handleSelection() {
+    const value = document.getElementById('optionDropdown').value;
+    document.getElementById('signupSection').style.display = value === 'signup' ? 'block' : 'none';
+    document.getElementById('uploadSection').style.display = value === 'upload' ? 'block' : 'none';
+    clearMessages();
+  }
+
+  function clearMessages() {
+    document.getElementById('signupMsg').style.display = 'none';
+    document.getElementById('uploadMsg').style.display = 'none';
+  }
+
+  // Handle Signup submission
+  document.getElementById('signupForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.ok ? res.text() : Promise.reject(res.statusText))
+    .then(data => {
+      form.reset();
+      const msg = document.getElementById('signupMsg');
+      msg.textContent = "Signup successful!";
+      msg.className = "message success";
+      msg.style.display = 'block';
+    })
+    .catch(error => {
+      const msg = document.getElementById('signupMsg');
+      msg.textContent = "Signup failed!";
+      msg.className = "message error";
+      msg.style.display = 'block';
+    });
+  });
+
+  // Handle Upload submission
+  document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.ok ? res.text() : Promise.reject(res.statusText))
+    .then(data => {
+      form.reset();
+      const msg = document.getElementById('uploadMsg');
+      msg.textContent = "CSV uploaded successfully!";
+      msg.className = "message success";
+      msg.style.display = 'block';
+    })
+    .catch(error => {
+      const msg = document.getElementById('uploadMsg');
+      msg.textContent = "CSV upload failed!";
+      msg.className = "message error";
+      msg.style.display = 'block';
+    });
+  });
+</script>
+
+</body>
+</html>
